@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>Blue's Travel Blog</title>
+        <description>Discover amazing destinations, travel tips, and adventure stories from around the world. New articles every week!</description>
+        <link>https://blue-golden.com/</link>
+        <atom:link href="https://blue-golden.com/rss.xml" rel="self" type="application/rss+xml"/>
+        <language>en-us</language>
+        <lastBuildDate>Sat, 14 Dec 2024 12:00:00 +0000</lastBuildDate>
+        <pubDate>Sat, 14 Dec 2024 12:00:00 +0000</pubDate>
+        <ttl>1440</ttl>
+        <image>
+            <url>https://blue-golden.com/images/logo.png</url>
+            <title>Blue's Travel Blog</title>
+            <link>https://blue-golden.com/</link>
+        </image>
+
+        <item>
+            <title>My Favorite Ski Destination</title>
+            <description>Discover why the Swiss Alps, particularly Zermatt, is my all-time favorite ski destination. Tips on slopes, accommodation, and the best time to visit.</description>
+            <link>https://blue-golden.com/articles/my-favorite-ski-destination.html</link>
+            <guid isPermaLink="true">https://blue-golden.com/articles/my-favorite-ski-destination.html</guid>
+            <pubDate>Sat, 14 Dec 2024 12:00:00 +0000</pubDate>
+            <category>Winter Travel</category>
+        </item>
+
+        <item>
+            <title>Hidden Gems of Portugal</title>
+            <description>Discover Portugal's hidden gems beyond Lisbon and Porto. Explore charming villages, stunning coastlines, and secret spots that make Portugal magical.</description>
+            <link>https://blue-golden.com/articles/hidden-gems-of-portugal.html</link>
+            <guid isPermaLink="true">https://blue-golden.com/articles/hidden-gems-of-portugal.html</guid>
+            <pubDate>Sat, 07 Dec 2024 12:00:00 +0000</pubDate>
+            <category>Hidden Gems</category>
+        </item>
+
+        <item>
+            <title>Best Street Food in Bangkok</title>
+            <description>A culinary journey through Bangkok's vibrant street food scene. Discover the best pad thai, som tam, mango sticky rice, and more in Thailand's capital.</description>
+            <link>https://blue-golden.com/articles/best-street-food-bangkok.html</link>
+            <guid isPermaLink="true">https://blue-golden.com/articles/best-street-food-bangkok.html</guid>
+            <pubDate>Sat, 30 Nov 2024 12:00:00 +0000</pubDate>
+            <category>Food Travel</category>
+        </item>
+    </channel>
+</rss>

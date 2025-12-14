@@ -1,0 +1,11 @@
+# Robots.txt for Blue's Travel Blog
+# https://blue-golden.com
+
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://blue-golden.com/sitemap.xml
+
+# Crawl-delay (optional, be kind to your server)
+Crawl-delay: 10

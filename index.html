@@ -1,5 +1,138 @@
-<h1>This is the beginning of Blue's website!</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Blue's Travel Blog - Discover amazing destinations, travel tips, and adventure stories from around the world. New articles every week!">
+    <meta name="keywords" content="travel blog, travel tips, destinations, adventure, skiing, food travel, hidden gems">
+    <meta name="author" content="Blue">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://blue-golden.com/">
 
-<h2>The End: That's all folks!</h2>
+    <!-- Open Graph / Social Media -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Blue's Travel Blog - Adventures Around the World">
+    <meta property="og:description" content="Discover amazing destinations, travel tips, and adventure stories. New articles every week!">
+    <meta property="og:url" content="https://blue-golden.com/">
+    <meta property="og:site_name" content="Blue's Travel Blog">
 
-<h3>But only for today! I'm always here for you if you need me!</h3>
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Blue's Travel Blog - Adventures Around the World">
+    <meta name="twitter:description" content="Discover amazing destinations, travel tips, and adventure stories. New articles every week!">
+
+    <title>Blue's Travel Blog - Adventures Around the World</title>
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="alternate" type="application/rss+xml" title="Blue's Travel Blog RSS Feed" href="/rss.xml">
+
+    <!-- Structured Data for SEO -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        "name": "Blue's Travel Blog",
+        "description": "Discover amazing destinations, travel tips, and adventure stories from around the world",
+        "url": "https://blue-golden.com/",
+        "author": {
+            "@type": "Person",
+            "name": "Blue"
+        },
+        "publisher": {
+            "@type": "Person",
+            "name": "Blue"
+        }
+    }
+    </script>
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-container">
+            <a href="/" class="logo">Blue's Travel Blog</a>
+            <ul class="nav-menu">
+                <li><a href="/">Home</a></li>
+                <li><a href="#articles">Articles</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="/rss.xml">RSS Feed</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Welcome to Blue's Travel Blog</h1>
+            <p class="hero-subtitle">Adventures, destinations, and travel stories from around the world. New articles every week!</p>
+        </section>
+
+        <section id="articles" class="articles-section">
+            <h2>Latest Articles</h2>
+            <div class="articles-grid">
+
+                <article class="article-card">
+                    <div class="article-image" style="background-color: #e8f4fc;">
+                        <span class="category-tag">Winter Travel</span>
+                    </div>
+                    <div class="article-content">
+                        <h3><a href="articles/my-favorite-ski-destination.html">My Favorite Ski Destination</a></h3>
+                        <p class="article-excerpt">Discover why the Swiss Alps remain my all-time favorite place to hit the slopes, with breathtaking views and perfect powder.</p>
+                        <div class="article-meta">
+                            <time datetime="2024-12-14">December 14, 2024</time>
+                            <span class="read-time">5 min read</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="article-card">
+                    <div class="article-image" style="background-color: #fef3e8;">
+                        <span class="category-tag">Hidden Gems</span>
+                    </div>
+                    <div class="article-content">
+                        <h3><a href="articles/hidden-gems-of-portugal.html">Hidden Gems of Portugal</a></h3>
+                        <p class="article-excerpt">Beyond Lisbon and Porto: explore the charming villages, stunning coastlines, and secret spots that make Portugal magical.</p>
+                        <div class="article-meta">
+                            <time datetime="2024-12-07">December 7, 2024</time>
+                            <span class="read-time">7 min read</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="article-card">
+                    <div class="article-image" style="background-color: #f0f8e8;">
+                        <span class="category-tag">Food Travel</span>
+                    </div>
+                    <div class="article-content">
+                        <h3><a href="articles/best-street-food-bangkok.html">Best Street Food in Bangkok</a></h3>
+                        <p class="article-excerpt">A culinary journey through Bangkok's vibrant street food scene - from pad thai to mango sticky rice.</p>
+                        <div class="article-meta">
+                            <time datetime="2024-11-30">November 30, 2024</time>
+                            <span class="read-time">6 min read</span>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <section id="about" class="about-section">
+            <h2>About Blue</h2>
+            <div class="about-content">
+                <p>Hi, I'm Blue! I've been traveling the world for over a decade, collecting stories, discovering hidden gems, and sharing my adventures with fellow travel enthusiasts.</p>
+                <p>Every week, I publish new articles about destinations, travel tips, food adventures, and more. Subscribe to my RSS feed to never miss an update!</p>
+                <a href="/rss.xml" class="subscribe-btn">Subscribe via RSS</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <p>&copy; 2024 Blue's Travel Blog. All rights reserved.</p>
+            <p>New articles published every week!</p>
+            <nav class="footer-nav">
+                <a href="/">Home</a>
+                <a href="/sitemap.xml">Sitemap</a>
+                <a href="/rss.xml">RSS Feed</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>
