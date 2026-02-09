@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thread to Carousel | Creative Canvas Studio</title>
+  <link rel="stylesheet" href="shared.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <style>
+    /* ===== Carousel Specific ===== */
+    .slides-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slide-input-card {
+      background: #fafafa;
+      border: 1px solid #e4e6eb;
+      border-radius: 8px;
+      padding: 12px;
+      position: relative;
+    }
+
+    .slide-input-card.active-slide {
+      border-color: #6366f1;
+      background: rgba(99, 102, 241, 0.03);
+    }
+
+    .slide-input-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .slide-number {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6366f1;
+    }
+
+    .slide-remove-btn {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      cursor: pointer;
+      padding: 2px;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .slide-remove-btn:hover {
+      color: #ef4444;
+    }
+
+    .slide-input-card textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 60px;
+      color: #1a1a2e;
+      background: #fff;
+    }
+
+    .slide-input-card textarea:focus {
+      outline: none;
+      border-color: #6366f1;
+    }
+
+    .add-slide-btn {
+      width: 100%;
+      padding: 10px;
+      border: 2px dashed #d1d5db;
+      border-radius: 8px;
+      background: none;
+      color: #6b7280;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .add-slide-btn:hover {
+      border-color: #6366f1;
+      color: #6366f1;
+    }
+
+    /* Preview carousel */
+    .carousel-preview-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .carousel-slide-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      width: 540px;
+      height: 540px;
+      padding: 40px;
+    }
+
+    .carousel-slide-wrapper[data-ratio="4:5"] {
+      width: 540px;
+      height: 675px;
+    }
+
+    .carousel-slide-wrapper[data-ratio="9:16"] {
+      width: 360px;
+      height: 640px;
+    }
+
+    .carousel-slide-card {
+      width: 100%;
+      max-width: 100%;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .carousel-slide-number {
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.4;
+      margin-bottom: 16px;
+    }
+
+    .carousel-slide-text {
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .carousel-slide-handle {
+      font-size: 14px;
+      opacity: 0.5;
+      margin-top: 24px;
+    }
+
+    .carousel-nav {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .carousel-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .carousel-nav-btn:hover {
+      background: #f0f0f5;
+      border-color: #6366f1;
+    }
+
+    .carousel-nav-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .carousel-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .carousel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d1d5db;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .carousel-dot.active {
+      background: #6366f1;
+    }
+
+    /* Font families */
+    .font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .font-serif { font-family: Georgia, "Times New Roman", serif; }
+    .font-mono { font-family: "SF Mono", "Fira Code", monospace; }
+
+    /* Gradients reuse */
+    .grad-sunset { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+    .grad-ocean { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .grad-forest { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+    .grad-fire { background: linear-gradient(135deg, #f12711 0%, #f5af19 100%); }
+    .grad-night { background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%); }
+    .grad-white { background: #ffffff; }
+    .grad-dark { background: #1a1a2e; }
+    .grad-warm { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+
+    /* Gradient previews */
+    .gp-sunset { background: linear-gradient(135deg, #f093fb, #f5576c); }
+    .gp-ocean { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .gp-forest { background: linear-gradient(135deg, #11998e, #38ef7d); }
+    .gp-fire { background: linear-gradient(135deg, #f12711, #f5af19); }
+    .gp-night { background: linear-gradient(135deg, #0f0c29, #302b63); }
+    .gp-white { background: #ffffff; }
+    .gp-dark { background: #1a1a2e; }
+    .gp-warm { background: linear-gradient(135deg, #ffecd2, #fcb69f); }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div>
+        <a href="index.html" class="logo">Creative <span class="accent">Canvas</span> Studio</a>
+        <p class="tagline">Thread to Carousel</p>
+      </div>
+      <a href="index.html" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+        All Tools
+      </a>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <aside class="controls-panel">
+      <!-- Slides -->
+      <section class="panel-section">
+        <h2 class="section-title">Slides</h2>
+        <div class="slides-list" id="slides-list"></div>
+        <button class="add-slide-btn" id="add-slide-btn">+ Add Slide</button>
+      </section>
+
+      <!-- Background -->
+      <section class="panel-section">
+        <h2 class="section-title">Background</h2>
+        <div class="template-grid">
+          <button class="template-btn active" data-gradient="ocean">
+            <div class="template-preview gp-ocean"></div>
+            <span>Ocean</span>
+          </button>
+          <button class="template-btn" data-gradient="sunset">
+            <div class="template-preview gp-sunset"></div>
+            <span>Sunset</span>
+          </button>
+          <button class="template-btn" data-gradient="forest">
+            <div class="template-preview gp-forest"></div>
+            <span>Forest</span>
+          </button>
+          <button class="template-btn" data-gradient="fire">
+            <div class="template-preview gp-fire"></div>
+            <span>Fire</span>
+          </button>
+          <button class="template-btn" data-gradient="night">
+            <div class="template-preview gp-night"></div>
+            <span>Night</span>
+          </button>
+          <button class="template-btn" data-gradient="warm">
+            <div class="template-preview gp-warm"></div>
+            <span>Warm</span>
+          </button>
+          <button class="template-btn" data-gradient="white">
+            <div class="template-preview gp-white"></div>
+            <span>White</span>
+          </button>
+          <button class="template-btn" data-gradient="dark">
+            <div class="template-preview gp-dark"></div>
+            <span>Dark</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Customize -->
+      <section class="panel-section">
+        <h2 class="section-title">Customize</h2>
+        <div class="input-group">
+          <label for="t-aspect-ratio">Aspect Ratio</label>
+          <select id="t-aspect-ratio">
+            <option value="1:1" selected>1:1 (Square)</option>
+            <option value="4:5">4:5 (Portrait)</option>
+            <option value="9:16">9:16 (Story)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="t-font-family">Font</label>
+          <select id="t-font-family">
+            <option value="sans" selected>Sans-Serif</option>
+            <option value="serif">Serif</option>
+            <option value="mono">Monospace</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="t-font-size">Font Size: <span id="t-font-size-value">22px</span></label>
+          <input type="range" id="t-font-size" min="14" max="36" value="22">
+        </div>
+        <div class="input-group">
+          <label for="t-text-color">Text Color</label>
+          <div class="color-input-wrapper">
+            <input type="color" id="t-text-color" value="#ffffff">
+            <input type="text" id="t-text-color-hex" value="#ffffff" class="color-hex-input">
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="t-handle">Handle (shown on each slide)</label>
+          <input type="text" id="t-handle" placeholder="@yourhandle" value="@johndoe">
+        </div>
+        <div class="toggle-group">
+          <label class="toggle">
+            <input type="checkbox" id="t-show-numbers" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Show Slide Numbers</span>
+          </label>
+        </div>
+        <div class="toggle-group">
+          <label class="toggle">
+            <input type="checkbox" id="t-show-handle" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Show Handle</span>
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Preview -->
+    <section class="preview-panel">
+      <div class="preview-header">
+        <h2 class="section-title">Preview</h2>
+        <div class="export-buttons">
+          <button class="btn btn-primary" id="download-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Current
+          </button>
+          <button class="btn btn-secondary" id="download-all-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download All
+          </button>
+        </div>
+      </div>
+
+      <div class="preview-container">
+        <div class="carousel-preview-area">
+          <div class="carousel-slide-wrapper grad-ocean font-sans" id="carousel-wrapper" data-ratio="1:1">
+            <div class="carousel-slide-card" id="carousel-card">
+              <div class="carousel-slide-number" id="slide-number">1 / 3</div>
+              <div class="carousel-slide-text" id="slide-text">Your first slide text here</div>
+              <div class="carousel-slide-handle" id="slide-handle">@johndoe</div>
+            </div>
+          </div>
+          <div class="carousel-nav">
+            <button class="carousel-nav-btn" id="prev-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="carousel-dots" id="carousel-dots"></div>
+            <button class="carousel-nav-btn" id="next-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <p class="preview-hint">Navigate between slides and download them individually or all at once.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Creative Canvas Studio &mdash; Beautiful images for social media, in seconds.</p>
+    </div>
+  </footer>
+
+  <script src="shared.js"></script>
+  <script>
+    const wrapper = document.getElementById('carousel-wrapper');
+    const slideText = document.getElementById('slide-text');
+    const slideNumber = document.getElementById('slide-number');
+    const slideHandle = document.getElementById('slide-handle');
+    const slidesList = document.getElementById('slides-list');
+    const carouselDots = document.getElementById('carousel-dots');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const fontSizeInput = document.getElementById('t-font-size');
+    const fontSizeValue = document.getElementById('t-font-size-value');
+    const aspectRatio = document.getElementById('t-aspect-ratio');
+    const fontFamily = document.getElementById('t-font-family');
+    const textColor = document.getElementById('t-text-color');
+    const textColorHex = document.getElementById('t-text-color-hex');
+    const handleInput = document.getElementById('t-handle');
+    const showNumbers = document.getElementById('t-show-numbers');
+    const showHandle = document.getElementById('t-show-handle');
+
+    let slides = [
+      "5 things I learned building my first SaaS product",
+      "1. Start with the problem, not the solution.\n\nI spent months building features nobody asked for. Talk to users first.",
+      "2. Ship fast, iterate faster.\n\nYour first version will be embarrassing. That's okay. Get feedback early.",
+    ];
+    let currentSlide = 0;
+    let currentGradient = 'ocean';
+
+    function renderSlideInputs() {
+      slidesList.innerHTML = '';
+      slides.forEach((text, i) => {
+        const card = document.createElement('div');
+        card.className = 'slide-input-card' + (i === currentSlide ? ' active-slide' : '');
+
+        const header = document.createElement('div');
+        header.className = 'slide-input-header';
+
+        const num = document.createElement('span');
+        num.className = 'slide-number';
+        num.textContent = 'Slide ' + (i + 1);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'slide-remove-btn';
+        removeBtn.innerHTML = '&times;';
+        removeBtn.title = 'Remove slide';
+        removeBtn.addEventListener('click', () => {
+          if (slides.length <= 1) return;
+          slides.splice(i, 1);
+          if (currentSlide >= slides.length) currentSlide = slides.length - 1;
+          renderSlideInputs();
+          updatePreview();
+        });
+
+        header.appendChild(num);
+        header.appendChild(removeBtn);
+
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.placeholder = 'Slide ' + (i + 1) + ' text...';
+        textarea.addEventListener('input', () => {
+          slides[i] = textarea.value;
+          if (i === currentSlide) updatePreview();
+        });
+        textarea.addEventListener('focus', () => {
+          currentSlide = i;
+          renderSlideInputs();
+          updatePreview();
+        });
+
+        card.appendChild(header);
+        card.appendChild(textarea);
+        slidesList.appendChild(card);
+      });
+    }
+
+    function renderDots() {
+      carouselDots.innerHTML = '';
+      slides.forEach((_, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'carousel-dot' + (i === currentSlide ? ' active' : '');
+        dot.addEventListener('click', () => { currentSlide = i; renderSlideInputs(); updatePreview(); });
+        carouselDots.appendChild(dot);
+      });
+    }
+
+    function updatePreview() {
+      slideText.textContent = slides[currentSlide] || 'Empty slide';
+      slideNumber.textContent = (currentSlide + 1) + ' / ' + slides.length;
+      slideHandle.textContent = handleInput.value || '';
+
+      const fs = fontSizeInput.value;
+      fontSizeValue.textContent = fs + 'px';
+      slideText.style.fontSize = fs + 'px';
+
+      wrapper.style.color = textColor.value;
+      wrapper.setAttribute('data-ratio', aspectRatio.value);
+
+      wrapper.classList.remove('font-sans', 'font-serif', 'font-mono');
+      wrapper.classList.add('font-' + fontFamily.value);
+
+      slideNumber.style.display = showNumbers.checked ? '' : 'none';
+      slideHandle.style.display = showHandle.checked ? '' : 'none';
+
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === slides.length - 1;
+
+      renderDots();
+    }
+
+    function setGradient(name) {
+      currentGradient = name;
+      wrapper.className = wrapper.className.replace(/grad-\S+/g, '');
+      wrapper.classList.add('grad-' + name);
+
+      const darkBgs = ['ocean', 'sunset', 'night', 'fire', 'dark', 'forest'];
+      if (darkBgs.includes(name)) {
+        textColor.value = '#ffffff'; textColorHex.value = '#ffffff';
+      } else {
+        textColor.value = '#1a1a2e'; textColorHex.value = '#1a1a2e';
+      }
+
+      document.querySelectorAll('[data-gradient]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.gradient === name);
+      });
+      updatePreview();
+    }
+
+    // Add slide
+    document.getElementById('add-slide-btn').addEventListener('click', () => {
+      slides.push('');
+      currentSlide = slides.length - 1;
+      renderSlideInputs();
+      updatePreview();
+      // Focus the new textarea
+      const textareas = slidesList.querySelectorAll('textarea');
+      if (textareas.length) textareas[textareas.length - 1].focus();
+    });
+
+    // Navigation
+    prevBtn.addEventListener('click', () => {
+      if (currentSlide > 0) { currentSlide--; renderSlideInputs(); updatePreview(); }
+    });
+    nextBtn.addEventListener('click', () => {
+      if (currentSlide < slides.length - 1) { currentSlide++; renderSlideInputs(); updatePreview(); }
+    });
+
+    // Customization events
+    fontSizeInput.addEventListener('input', updatePreview);
+    aspectRatio.addEventListener('change', updatePreview);
+    fontFamily.addEventListener('change', updatePreview);
+    handleInput.addEventListener('input', updatePreview);
+    showNumbers.addEventListener('change', updatePreview);
+    showHandle.addEventListener('change', updatePreview);
+    syncColorInputs(textColor, textColorHex, updatePreview);
+
+    document.querySelectorAll('[data-gradient]').forEach(btn => {
+      btn.addEventListener('click', () => setGradient(btn.dataset.gradient));
+    });
+
+    // Download current
+    document.getElementById('download-btn').addEventListener('click', () => {
+      downloadAsPNG(wrapper, 'carousel-slide-' + (currentSlide + 1) + '.png');
+    });
+
+    // Download all slides
+    document.getElementById('download-all-btn').addEventListener('click', async () => {
+      const savedSlide = currentSlide;
+      for (let i = 0; i < slides.length; i++) {
+        currentSlide = i;
+        updatePreview();
+        // Small delay for DOM to update
+        await new Promise(r => setTimeout(r, 100));
+        await downloadAsPNG(wrapper, 'carousel-slide-' + (i + 1) + '.png');
+        await new Promise(r => setTimeout(r, 300));
+      }
+      currentSlide = savedSlide;
+      renderSlideInputs();
+      updatePreview();
+      showToast('All ' + slides.length + ' slides downloaded!');
+    });
+
+    // Init
+    renderSlideInputs();
+    updatePreview();
+  </script>
+</body>
+</html>

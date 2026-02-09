@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Screenshot | Creative Canvas Studio</title>
+  <link rel="stylesheet" href="shared.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <style>
+    /* ===== Code Screenshot Specific ===== */
+    .code-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px;
+      min-width: 540px;
+      min-height: 320px;
+    }
+
+    .code-window {
+      border-radius: 12px;
+      overflow: hidden;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 20px 68px rgba(0, 0, 0, 0.4), 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .code-titlebar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    .code-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .code-dot.red { background: #ff5f57; }
+    .code-dot.yellow { background: #febc2e; }
+    .code-dot.green { background: #28c840; }
+
+    .code-filename {
+      flex: 1;
+      text-align: center;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.5);
+      font-family: -apple-system, sans-serif;
+    }
+
+    .code-dots-spacer {
+      width: 52px;
+    }
+
+    .code-body {
+      padding: 20px 24px;
+      overflow-x: auto;
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    .code-body .line-number {
+      display: inline-block;
+      width: 32px;
+      text-align: right;
+      margin-right: 16px;
+      opacity: 0.35;
+      user-select: none;
+    }
+
+    /* ===== Themes ===== */
+    .theme-one-dark .code-window { background: #282c34; }
+    .theme-one-dark .code-body { color: #abb2bf; }
+
+    .theme-dracula .code-window { background: #282a36; }
+    .theme-dracula .code-body { color: #f8f8f2; }
+
+    .theme-monokai .code-window { background: #272822; }
+    .theme-monokai .code-body { color: #f8f8f2; }
+
+    .theme-github .code-window { background: #ffffff; }
+    .theme-github .code-body { color: #24292e; }
+    .theme-github .code-titlebar { background: rgba(0,0,0,0.06); }
+    .theme-github .code-filename { color: rgba(0,0,0,0.4); }
+
+    .theme-nord .code-window { background: #2e3440; }
+    .theme-nord .code-body { color: #d8dee9; }
+
+    .theme-solarized .code-window { background: #002b36; }
+    .theme-solarized .code-body { color: #839496; }
+
+    /* Syntax highlighting with CSS classes */
+    .syn-keyword { font-weight: 500; }
+    .syn-string {}
+    .syn-comment { font-style: italic; }
+    .syn-func {}
+    .syn-number {}
+    .syn-type {}
+
+    /* One Dark syntax colors */
+    .theme-one-dark .syn-keyword { color: #c678dd; }
+    .theme-one-dark .syn-string { color: #98c379; }
+    .theme-one-dark .syn-comment { color: #5c6370; }
+    .theme-one-dark .syn-func { color: #61afef; }
+    .theme-one-dark .syn-number { color: #d19a66; }
+    .theme-one-dark .syn-type { color: #e5c07b; }
+
+    /* Dracula syntax colors */
+    .theme-dracula .syn-keyword { color: #ff79c6; }
+    .theme-dracula .syn-string { color: #f1fa8c; }
+    .theme-dracula .syn-comment { color: #6272a4; }
+    .theme-dracula .syn-func { color: #50fa7b; }
+    .theme-dracula .syn-number { color: #bd93f9; }
+    .theme-dracula .syn-type { color: #8be9fd; }
+
+    /* Monokai syntax colors */
+    .theme-monokai .syn-keyword { color: #f92672; }
+    .theme-monokai .syn-string { color: #e6db74; }
+    .theme-monokai .syn-comment { color: #75715e; }
+    .theme-monokai .syn-func { color: #a6e22e; }
+    .theme-monokai .syn-number { color: #ae81ff; }
+    .theme-monokai .syn-type { color: #66d9ef; }
+
+    /* GitHub syntax colors */
+    .theme-github .syn-keyword { color: #d73a49; }
+    .theme-github .syn-string { color: #032f62; }
+    .theme-github .syn-comment { color: #6a737d; }
+    .theme-github .syn-func { color: #6f42c1; }
+    .theme-github .syn-number { color: #005cc5; }
+    .theme-github .syn-type { color: #22863a; }
+
+    /* Nord syntax colors */
+    .theme-nord .syn-keyword { color: #81a1c1; }
+    .theme-nord .syn-string { color: #a3be8c; }
+    .theme-nord .syn-comment { color: #616e88; }
+    .theme-nord .syn-func { color: #88c0d0; }
+    .theme-nord .syn-number { color: #b48ead; }
+    .theme-nord .syn-type { color: #8fbcbb; }
+
+    /* Solarized syntax colors */
+    .theme-solarized .syn-keyword { color: #b58900; }
+    .theme-solarized .syn-string { color: #2aa198; }
+    .theme-solarized .syn-comment { color: #586e75; }
+    .theme-solarized .syn-func { color: #268bd2; }
+    .theme-solarized .syn-number { color: #d33682; }
+    .theme-solarized .syn-type { color: #cb4b16; }
+
+    /* Background gradient presets */
+    .bg-candy { background: linear-gradient(135deg, #a855f7, #ec4899); }
+    .bg-sky { background: linear-gradient(135deg, #38bdf8, #818cf8); }
+    .bg-carbon { background: #171717; }
+    .bg-peach { background: linear-gradient(135deg, #fed7aa, #fca5a5); }
+    .bg-midnight { background: linear-gradient(135deg, #1e293b, #0f172a); }
+    .bg-lime { background: linear-gradient(135deg, #a3e635, #22d3ee); }
+
+    /* Background preset previews */
+    .bp-candy { background: linear-gradient(135deg, #a855f7, #ec4899); }
+    .bp-sky { background: linear-gradient(135deg, #38bdf8, #818cf8); }
+    .bp-carbon { background: #171717; }
+    .bp-peach { background: linear-gradient(135deg, #fed7aa, #fca5a5); }
+    .bp-midnight { background: linear-gradient(135deg, #1e293b, #0f172a); }
+    .bp-lime { background: linear-gradient(135deg, #a3e635, #22d3ee); }
+
+    /* Theme preview buttons */
+    .tp-one-dark { background: #282c34; }
+    .tp-dracula { background: #282a36; }
+    .tp-monokai { background: #272822; }
+    .tp-github { background: #ffffff; border: 1px solid #ddd; }
+    .tp-nord { background: #2e3440; }
+    .tp-solarized { background: #002b36; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div>
+        <a href="index.html" class="logo">Creative <span class="accent">Canvas</span> Studio</a>
+        <p class="tagline">Code Screenshot Generator</p>
+      </div>
+      <a href="index.html" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+        All Tools
+      </a>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <aside class="controls-panel">
+      <!-- Code Input -->
+      <section class="panel-section">
+        <h2 class="section-title">Code</h2>
+        <div class="input-group">
+          <label for="code-input">Paste your code</label>
+          <textarea id="code-input" rows="10" style="font-family: monospace; font-size: 13px; tab-size: 2;" placeholder="Paste your code here...">function fibonacci(n) {
+  // Base cases
+  if (n <= 0) return 0;
+  if (n === 1) return 1;
+
+  // Calculate iteratively
+  let prev = 0, curr = 1;
+  for (let i = 2; i <= n; i++) {
+    const next = prev + curr;
+    prev = curr;
+    curr = next;
+  }
+  return curr;
+}
+
+console.log(fibonacci(10)); // 55</textarea>
+        </div>
+        <div class="input-group">
+          <label for="code-filename">Filename (optional)</label>
+          <input type="text" id="code-filename" placeholder="app.js" value="fibonacci.js">
+        </div>
+        <div class="input-group">
+          <label for="code-language">Language</label>
+          <select id="code-language">
+            <option value="javascript" selected>JavaScript</option>
+            <option value="python">Python</option>
+            <option value="typescript">TypeScript</option>
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+            <option value="rust">Rust</option>
+            <option value="go">Go</option>
+            <option value="plain">Plain Text</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Theme -->
+      <section class="panel-section">
+        <h2 class="section-title">Editor Theme</h2>
+        <div class="template-grid">
+          <button class="template-btn active" data-theme="one-dark">
+            <div class="template-preview tp-one-dark"></div>
+            <span>One Dark</span>
+          </button>
+          <button class="template-btn" data-theme="dracula">
+            <div class="template-preview tp-dracula"></div>
+            <span>Dracula</span>
+          </button>
+          <button class="template-btn" data-theme="monokai">
+            <div class="template-preview tp-monokai"></div>
+            <span>Monokai</span>
+          </button>
+          <button class="template-btn" data-theme="github">
+            <div class="template-preview tp-github"></div>
+            <span>GitHub</span>
+          </button>
+          <button class="template-btn" data-theme="nord">
+            <div class="template-preview tp-nord"></div>
+            <span>Nord</span>
+          </button>
+          <button class="template-btn" data-theme="solarized">
+            <div class="template-preview tp-solarized"></div>
+            <span>Solarized</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Background -->
+      <section class="panel-section">
+        <h2 class="section-title">Background</h2>
+        <div class="template-grid">
+          <button class="template-btn active" data-bg="candy">
+            <div class="template-preview bp-candy"></div>
+            <span>Candy</span>
+          </button>
+          <button class="template-btn" data-bg="sky">
+            <div class="template-preview bp-sky"></div>
+            <span>Sky</span>
+          </button>
+          <button class="template-btn" data-bg="carbon">
+            <div class="template-preview bp-carbon"></div>
+            <span>Carbon</span>
+          </button>
+          <button class="template-btn" data-bg="peach">
+            <div class="template-preview bp-peach"></div>
+            <span>Peach</span>
+          </button>
+          <button class="template-btn" data-bg="midnight">
+            <div class="template-preview bp-midnight"></div>
+            <span>Midnight</span>
+          </button>
+          <button class="template-btn" data-bg="lime">
+            <div class="template-preview bp-lime"></div>
+            <span>Lime</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Customize -->
+      <section class="panel-section">
+        <h2 class="section-title">Customize</h2>
+        <div class="input-group">
+          <label for="c-font-size">Font Size: <span id="c-font-size-value">14px</span></label>
+          <input type="range" id="c-font-size" min="10" max="20" value="14">
+        </div>
+        <div class="input-group">
+          <label for="c-padding">Padding: <span id="c-padding-value">48px</span></label>
+          <input type="range" id="c-padding" min="16" max="80" value="48">
+        </div>
+        <div class="input-group">
+          <label for="c-border-radius">Window Radius: <span id="c-border-radius-value">12px</span></label>
+          <input type="range" id="c-border-radius" min="0" max="24" value="12">
+        </div>
+        <div class="toggle-group">
+          <label class="toggle">
+            <input type="checkbox" id="c-show-line-numbers" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Line Numbers</span>
+          </label>
+        </div>
+        <div class="toggle-group">
+          <label class="toggle">
+            <input type="checkbox" id="c-show-titlebar" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Title Bar</span>
+          </label>
+        </div>
+        <div class="toggle-group">
+          <label class="toggle">
+            <input type="checkbox" id="c-show-dots" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Window Dots</span>
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Preview -->
+    <section class="preview-panel">
+      <div class="preview-header">
+        <h2 class="section-title">Preview</h2>
+        <div class="export-buttons">
+          <button class="btn btn-primary" id="download-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download PNG
+          </button>
+          <button class="btn btn-secondary" id="copy-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="preview-container">
+        <div class="code-wrapper bg-candy theme-one-dark" id="code-wrapper">
+          <div class="code-window" id="code-window">
+            <div class="code-titlebar" id="code-titlebar">
+              <div class="code-dot red"></div>
+              <div class="code-dot yellow"></div>
+              <div class="code-dot green"></div>
+              <div class="code-filename" id="code-display-filename">fibonacci.js</div>
+              <div class="code-dots-spacer"></div>
+            </div>
+            <div class="code-body" id="code-body"></div>
+          </div>
+        </div>
+      </div>
+      <p class="preview-hint">The preview above is what will be exported as an image.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Creative Canvas Studio &mdash; Beautiful images for social media, in seconds.</p>
+    </div>
+  </footer>
+
+  <script src="shared.js"></script>
+  <script>
+    const wrapper = document.getElementById('code-wrapper');
+    const codeWindow = document.getElementById('code-window');
+    const codeBody = document.getElementById('code-body');
+    const codeTitlebar = document.getElementById('code-titlebar');
+    const displayFilename = document.getElementById('code-display-filename');
+    const codeInput = document.getElementById('code-input');
+    const filenameInput = document.getElementById('code-filename');
+    const languageSelect = document.getElementById('code-language');
+    const fontSizeInput = document.getElementById('c-font-size');
+    const fontSizeValue = document.getElementById('c-font-size-value');
+    const paddingInput = document.getElementById('c-padding');
+    const paddingValue = document.getElementById('c-padding-value');
+    const borderRadiusInput = document.getElementById('c-border-radius');
+    const borderRadiusValue = document.getElementById('c-border-radius-value');
+    const showLineNumbers = document.getElementById('c-show-line-numbers');
+    const showTitlebar = document.getElementById('c-show-titlebar');
+    const showDots = document.getElementById('c-show-dots');
+
+    let currentTheme = 'one-dark';
+    let currentBg = 'candy';
+
+    // Simple syntax highlighter
+    const keywords = {
+      javascript: ['const','let','var','function','return','if','else','for','while','class','new','this','import','export','from','default','async','await','try','catch','throw','typeof','instanceof','in','of','switch','case','break','continue','do','yield'],
+      python: ['def','return','if','elif','else','for','while','class','import','from','as','with','try','except','raise','pass','lambda','yield','in','not','and','or','is','True','False','None','print','self','async','await'],
+      typescript: ['const','let','var','function','return','if','else','for','while','class','new','this','import','export','from','default','async','await','try','catch','throw','typeof','instanceof','interface','type','enum','extends','implements','public','private','protected','readonly','abstract','as','keyof','never','void'],
+      html: [],
+      css: [],
+      rust: ['fn','let','mut','const','if','else','for','while','loop','match','struct','enum','impl','trait','pub','use','mod','self','super','crate','return','break','continue','where','async','await','move','ref','type','static','unsafe'],
+      go: ['func','var','const','if','else','for','range','switch','case','return','package','import','type','struct','interface','map','chan','go','defer','select','break','continue','default','nil','true','false'],
+      plain: [],
+    };
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightLine(line, lang) {
+      const escaped = escapeHtml(line);
+
+      if (lang === 'plain') return escaped;
+
+      let result = escaped;
+
+      // Comments
+      const commentPatterns = {
+        javascript: /^(\s*)(\/\/.*)$/,
+        python: /^(\s*)(#.*)$/,
+        typescript: /^(\s*)(\/\/.*)$/,
+        html: /(&lt;!--.*)$/,
+        css: /^(\s*)(\/\*.*)$/,
+        rust: /^(\s*)(\/\/.*)$/,
+        go: /^(\s*)(\/\/.*)$/,
+      };
+
+      const cp = commentPatterns[lang];
+      if (cp && cp.test(result)) {
+        return result.replace(cp, (m, pre, comment) => {
+          return (pre || '') + '<span class="syn-comment">' + comment + '</span>';
+        });
+      }
+
+      // Strings
+      result = result.replace(/(["'`])(?:(?!\1|\\).|\\.)*\1/g, '<span class="syn-string">$&</span>');
+
+      // Numbers
+      result = result.replace(/\b(\d+\.?\d*)\b/g, '<span class="syn-number">$&</span>');
+
+      // Keywords
+      const kw = keywords[lang] || [];
+      if (kw.length > 0) {
+        const kwRegex = new RegExp('\\b(' + kw.join('|') + ')\\b', 'g');
+        result = result.replace(kwRegex, (match) => {
+          return '<span class="syn-keyword">' + match + '</span>';
+        });
+      }
+
+      // Function calls (word followed by open paren)
+      result = result.replace(/\b([a-zA-Z_]\w*)\s*(?=\()/g, (match, name) => {
+        // Don't re-wrap if already inside a span
+        if (kw.includes(name)) return match;
+        return '<span class="syn-func">' + name + '</span>';
+      });
+
+      return result;
+    }
+
+    function update() {
+      const code = codeInput.value;
+      const lang = languageSelect.value;
+      const lines = code.split('\n');
+      const showLn = showLineNumbers.checked;
+
+      let html = '';
+      lines.forEach((line, i) => {
+        const highlighted = highlightLine(line, lang);
+        const ln = showLn ? '<span class="line-number">' + (i + 1) + '</span>' : '';
+        html += ln + highlighted + '\n';
+      });
+
+      codeBody.innerHTML = html;
+      displayFilename.textContent = filenameInput.value || '';
+
+      const fs = fontSizeInput.value;
+      fontSizeValue.textContent = fs + 'px';
+      codeBody.style.fontSize = fs + 'px';
+
+      const pd = paddingInput.value;
+      paddingValue.textContent = pd + 'px';
+      wrapper.style.padding = pd + 'px';
+
+      const br = borderRadiusInput.value;
+      borderRadiusValue.textContent = br + 'px';
+      codeWindow.style.borderRadius = br + 'px';
+
+      codeTitlebar.style.display = showTitlebar.checked ? '' : 'none';
+      document.querySelectorAll('.code-dot').forEach(d => d.style.display = showDots.checked ? '' : 'none');
+    }
+
+    function setTheme(theme) {
+      currentTheme = theme;
+      wrapper.className = wrapper.className.replace(/theme-\S+/g, '');
+      wrapper.classList.add('theme-' + theme);
+      document.querySelectorAll('[data-theme]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.theme === theme);
+      });
+      update();
+    }
+
+    function setBg(bg) {
+      currentBg = bg;
+      wrapper.className = wrapper.className.replace(/bg-\S+/g, '');
+      wrapper.classList.add('bg-' + bg);
+      document.querySelectorAll('[data-bg]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bg === bg);
+      });
+    }
+
+    // Events
+    codeInput.addEventListener('input', update);
+    filenameInput.addEventListener('input', update);
+    languageSelect.addEventListener('change', update);
+    fontSizeInput.addEventListener('input', update);
+    paddingInput.addEventListener('input', update);
+    borderRadiusInput.addEventListener('input', update);
+    showLineNumbers.addEventListener('change', update);
+    showTitlebar.addEventListener('change', update);
+    showDots.addEventListener('change', update);
+
+    document.querySelectorAll('[data-theme]').forEach(btn => {
+      btn.addEventListener('click', () => setTheme(btn.dataset.theme));
+    });
+    document.querySelectorAll('[data-bg]').forEach(btn => {
+      btn.addEventListener('click', () => setBg(btn.dataset.bg));
+    });
+
+    document.getElementById('download-btn').addEventListener('click', () => downloadAsPNG(wrapper, 'code-screenshot.png'));
+    document.getElementById('copy-btn').addEventListener('click', () => copyAsPNG(wrapper));
+
+    update();
+  </script>
+</body>
+</html>

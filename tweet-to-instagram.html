@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X Post to Instagram | Creative Canvas Studio</title>
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div>
+        <a href="index.html" class="logo">Creative <span class="accent">Canvas</span> Studio</a>
+        <p class="tagline">X Post to Instagram Image Converter</p>
+      </div>
+      <a href="index.html" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+        All Tools
+      </a>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Left Panel: Input & Controls -->
+    <aside class="controls-panel">
+      <section class="panel-section">
+        <h2 class="section-title">Post Content</h2>
+        <div class="input-group">
+          <label for="author-name">Display Name</label>
+          <input type="text" id="author-name" placeholder="John Doe" value="John Doe">
+        </div>
+        <div class="input-group">
+          <label for="author-handle">Handle</label>
+          <input type="text" id="author-handle" placeholder="@johndoe" value="@johndoe">
+        </div>
+        <div class="input-group">
+          <label for="tweet-text">Post Text</label>
+          <textarea id="tweet-text" rows="4" placeholder="Type or paste the post text here...">Just mass deleted every tweet before 2024.
+
+Fresh satisfying start to the new year.</textarea>
+        </div>
+        <div class="input-row">
+          <div class="input-group">
+            <label for="likes-count">Likes</label>
+            <input type="text" id="likes-count" placeholder="1.2K" value="4,521">
+          </div>
+          <div class="input-group">
+            <label for="retweets-count">Reposts</label>
+            <input type="text" id="retweets-count" placeholder="234" value="312">
+          </div>
+          <div class="input-group">
+            <label for="replies-count">Replies</label>
+            <input type="text" id="replies-count" placeholder="56" value="89">
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="tweet-date">Date</label>
+          <input type="text" id="tweet-date" placeholder="10:30 AM · Jan 5, 2025" value="10:30 AM · Jan 5, 2025">
+        </div>
+        <div class="input-group">
+          <label for="avatar-upload">Profile Picture</label>
+          <div class="avatar-upload-area" id="avatar-upload-area">
+            <input type="file" id="avatar-upload" accept="image/*" hidden>
+            <span class="avatar-upload-text">Click to upload avatar</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2 class="section-title">Template</h2>
+        <div class="template-grid">
+          <button class="template-btn active" data-template="default">
+            <div class="template-preview tp-default"></div>
+            <span>Default</span>
+          </button>
+          <button class="template-btn" data-template="card">
+            <div class="template-preview tp-card"></div>
+            <span>Card</span>
+          </button>
+          <button class="template-btn" data-template="minimal">
+            <div class="template-preview tp-minimal"></div>
+            <span>Minimal</span>
+          </button>
+          <button class="template-btn" data-template="story">
+            <div class="template-preview tp-story"></div>
+            <span>Story</span>
+          </button>
+          <button class="template-btn" data-template="gradient">
+            <div class="template-preview tp-gradient"></div>
+            <span>Gradient</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2 class="section-title">Customize</h2>
+        <div class="input-group">
+          <label for="aspect-ratio">Aspect Ratio</label>
+          <select id="aspect-ratio">
+            <option value="auto">Auto</option>
+            <option value="1:1" selected>1:1 (Square)</option>
+            <option value="4:5">4:5 (Portrait)</option>
+            <option value="1.91:1">1.91:1 (Landscape)</option>
+            <option value="16:9">16:9 (Wide)</option>
+            <option value="9:16">9:16 (Story)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="font-size">Font Size: <span id="font-size-value">16px</span></label>
+          <input type="range" id="font-size" min="12" max="28" value="16">
+        </div>
+        <div class="input-group">
+          <label for="text-color">Text Color</label>
+          <div class="color-input-wrapper">
+            <input type="color" id="text-color" value="#0f1419">
+            <input type="text" id="text-color-hex" value="#0f1419" class="color-hex-input">
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="bg-color">Post Background</label>
+          <div class="color-input-wrapper">
+            <input type="color" id="bg-color" value="#ffffff">
+            <input type="text" id="bg-color-hex" value="#ffffff" class="color-hex-input">
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="wrapper-bg-color">Wrapper Background</label>
+          <div class="color-input-wrapper">
+            <input type="color" id="wrapper-bg-color" value="#f0f2f5">
+            <input type="text" id="wrapper-bg-color-hex" value="#f0f2f5" class="color-hex-input">
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="border-radius">Border Radius: <span id="border-radius-value">16px</span></label>
+          <input type="range" id="border-radius" min="0" max="32" value="16">
+        </div>
+        <div class="toggle-group">
+          <label class="toggle">
+            <input type="checkbox" id="show-metrics" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Show Metrics</span>
+          </label>
+        </div>
+        <div class="toggle-group">
+          <label class="toggle">
+            <input type="checkbox" id="show-date" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Show Date</span>
+          </label>
+        </div>
+        <div class="toggle-group">
+          <label class="toggle">
+            <input type="checkbox" id="show-source" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Show X Logo</span>
+          </label>
+        </div>
+        <div class="toggle-group">
+          <label class="toggle">
+            <input type="checkbox" id="dark-mode">
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Dark Mode</span>
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Panel: Preview & Export -->
+    <section class="preview-panel">
+      <div class="preview-header">
+        <h2 class="section-title">Preview</h2>
+        <div class="export-buttons">
+          <button class="btn btn-primary" id="download-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download PNG
+          </button>
+          <button class="btn btn-secondary" id="copy-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="preview-container" id="preview-container">
+        <div class="tweet-wrapper" id="tweet-wrapper">
+          <div class="tweet-card" id="tweet-card">
+            <div class="tweet-header">
+              <div class="tweet-avatar" id="tweet-avatar">
+                <svg viewBox="0 0 24 24" fill="currentColor" class="avatar-placeholder"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+              </div>
+              <div class="tweet-author">
+                <span class="author-name" id="display-author-name">John Doe</span>
+                <span class="author-handle" id="display-author-handle">@johndoe</span>
+              </div>
+              <div class="tweet-source" id="tweet-source">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              </div>
+            </div>
+            <div class="tweet-body" id="tweet-body">
+              <p class="tweet-text" id="display-tweet-text">Just mass deleted every tweet before 2024.
+
+Fresh satisfying start to the new year.</p>
+            </div>
+            <div class="tweet-date" id="display-tweet-date">10:30 AM · Jan 5, 2025</div>
+            <div class="tweet-metrics" id="tweet-metrics">
+              <div class="metric">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span id="display-replies">89</span>
+              </div>
+              <div class="metric">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                <span id="display-retweets">312</span>
+              </div>
+              <div class="metric">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <span id="display-likes">4,521</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="preview-hint">The preview above is what will be exported as an image.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Creative Canvas Studio &mdash; Beautiful images for social media, in seconds.</p>
+    </div>
+  </footer>
+
+  <script src="shared.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

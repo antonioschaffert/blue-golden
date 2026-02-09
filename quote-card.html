@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quote Card Creator | Creative Canvas Studio</title>
+  <link rel="stylesheet" href="shared.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <style>
+    /* ===== Quote Card Specific ===== */
+    .quote-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 40px;
+    }
+
+    .quote-wrapper[data-ratio="1:1"] { width: 540px; height: 540px; }
+    .quote-wrapper[data-ratio="4:5"] { width: 540px; height: 675px; }
+    .quote-wrapper[data-ratio="16:9"] { width: 576px; height: 324px; }
+    .quote-wrapper[data-ratio="9:16"] { width: 360px; height: 640px; }
+
+    .quote-card {
+      text-align: center;
+      max-width: 100%;
+      padding: 12px;
+    }
+
+    .quote-mark {
+      font-size: 72px;
+      line-height: 1;
+      opacity: 0.3;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .quote-text {
+      font-size: 24px;
+      line-height: 1.5;
+      font-weight: 500;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      margin: 8px 0 24px;
+    }
+
+    .quote-divider {
+      width: 40px;
+      height: 3px;
+      margin: 0 auto 20px;
+      border-radius: 2px;
+      opacity: 0.4;
+    }
+
+    .quote-author {
+      font-size: 16px;
+      opacity: 0.7;
+    }
+
+    .quote-source {
+      font-size: 13px;
+      opacity: 0.5;
+      margin-top: 4px;
+    }
+
+    /* Font families */
+    .font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .font-serif { font-family: Georgia, "Times New Roman", "Playfair Display", serif; }
+    .font-mono { font-family: "SF Mono", "Fira Code", "Courier New", monospace; }
+
+    /* Text alignment */
+    .align-left { text-align: left; }
+    .align-center { text-align: center; }
+    .align-right { text-align: right; }
+
+    .align-left .quote-divider { margin-left: 0; }
+    .align-right .quote-divider { margin-left: auto; margin-right: 0; }
+
+    /* Gradient presets */
+    .gradient-sunset { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+    .gradient-ocean { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .gradient-forest { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+    .gradient-fire { background: linear-gradient(135deg, #f12711 0%, #f5af19 100%); }
+    .gradient-night { background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%); }
+    .gradient-minimal { background: #ffffff; }
+    .gradient-dark { background: #1a1a2e; }
+    .gradient-warm { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+
+    /* Gradient preview buttons */
+    .gp-sunset { background: linear-gradient(135deg, #f093fb, #f5576c); }
+    .gp-ocean { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .gp-forest { background: linear-gradient(135deg, #11998e, #38ef7d); }
+    .gp-fire { background: linear-gradient(135deg, #f12711, #f5af19); }
+    .gp-night { background: linear-gradient(135deg, #0f0c29, #302b63); }
+    .gp-minimal { background: #ffffff; }
+    .gp-dark { background: #1a1a2e; }
+    .gp-warm { background: linear-gradient(135deg, #ffecd2, #fcb69f); }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div>
+        <a href="index.html" class="logo">Creative <span class="accent">Canvas</span> Studio</a>
+        <p class="tagline">Quote Card Creator</p>
+      </div>
+      <a href="index.html" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+        All Tools
+      </a>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <aside class="controls-panel">
+      <!-- Content -->
+      <section class="panel-section">
+        <h2 class="section-title">Quote Content</h2>
+        <div class="input-group">
+          <label for="quote-text">Quote Text</label>
+          <textarea id="quote-text" rows="4" placeholder="Enter your quote...">Design is not just what it looks like and feels like. Design is how it works.</textarea>
+        </div>
+        <div class="input-group">
+          <label for="quote-author">Author</label>
+          <input type="text" id="quote-author" placeholder="Author name" value="Steve Jobs">
+        </div>
+        <div class="input-group">
+          <label for="quote-source">Source (optional)</label>
+          <input type="text" id="quote-source" placeholder="Book, speech, etc." value="">
+        </div>
+      </section>
+
+      <!-- Background -->
+      <section class="panel-section">
+        <h2 class="section-title">Background</h2>
+        <div class="template-grid">
+          <button class="template-btn active" data-gradient="ocean">
+            <div class="template-preview gp-ocean"></div>
+            <span>Ocean</span>
+          </button>
+          <button class="template-btn" data-gradient="sunset">
+            <div class="template-preview gp-sunset"></div>
+            <span>Sunset</span>
+          </button>
+          <button class="template-btn" data-gradient="forest">
+            <div class="template-preview gp-forest"></div>
+            <span>Forest</span>
+          </button>
+          <button class="template-btn" data-gradient="fire">
+            <div class="template-preview gp-fire"></div>
+            <span>Fire</span>
+          </button>
+          <button class="template-btn" data-gradient="night">
+            <div class="template-preview gp-night"></div>
+            <span>Night</span>
+          </button>
+          <button class="template-btn" data-gradient="warm">
+            <div class="template-preview gp-warm"></div>
+            <span>Warm</span>
+          </button>
+          <button class="template-btn" data-gradient="minimal">
+            <div class="template-preview gp-minimal"></div>
+            <span>White</span>
+          </button>
+          <button class="template-btn" data-gradient="dark">
+            <div class="template-preview gp-dark"></div>
+            <span>Dark</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Customize -->
+      <section class="panel-section">
+        <h2 class="section-title">Customize</h2>
+        <div class="input-group">
+          <label for="q-aspect-ratio">Aspect Ratio</label>
+          <select id="q-aspect-ratio">
+            <option value="1:1" selected>1:1 (Square)</option>
+            <option value="4:5">4:5 (Portrait)</option>
+            <option value="16:9">16:9 (Landscape)</option>
+            <option value="9:16">9:16 (Story)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="q-font-family">Font</label>
+          <select id="q-font-family">
+            <option value="serif" selected>Serif (Classic)</option>
+            <option value="sans">Sans-Serif (Modern)</option>
+            <option value="mono">Monospace (Tech)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="q-font-size">Font Size: <span id="q-font-size-value">24px</span></label>
+          <input type="range" id="q-font-size" min="16" max="42" value="24">
+        </div>
+        <div class="input-group">
+          <label for="q-text-color">Text Color</label>
+          <div class="color-input-wrapper">
+            <input type="color" id="q-text-color" value="#ffffff">
+            <input type="text" id="q-text-color-hex" value="#ffffff" class="color-hex-input">
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Text Alignment</label>
+          <div class="export-buttons">
+            <button class="btn btn-secondary btn-sm align-btn" data-align="left">Left</button>
+            <button class="btn btn-primary btn-sm align-btn active" data-align="center">Center</button>
+            <button class="btn btn-secondary btn-sm align-btn" data-align="right">Right</button>
+          </div>
+        </div>
+        <div class="toggle-group">
+          <label class="toggle">
+            <input type="checkbox" id="q-show-quotes" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Show Quote Marks</span>
+          </label>
+        </div>
+        <div class="toggle-group">
+          <label class="toggle">
+            <input type="checkbox" id="q-show-divider" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Show Divider</span>
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Preview -->
+    <section class="preview-panel">
+      <div class="preview-header">
+        <h2 class="section-title">Preview</h2>
+        <div class="export-buttons">
+          <button class="btn btn-primary" id="download-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download PNG
+          </button>
+          <button class="btn btn-secondary" id="copy-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="preview-container">
+        <div class="quote-wrapper gradient-ocean font-serif align-center" id="quote-wrapper" data-ratio="1:1">
+          <div class="quote-card" id="quote-card">
+            <div class="quote-mark" id="quote-mark">&ldquo;</div>
+            <div class="quote-text" id="display-quote-text">Design is not just what it looks like and feels like. Design is how it works.</div>
+            <div class="quote-divider" id="quote-divider" style="background: currentColor;"></div>
+            <div class="quote-author" id="display-quote-author">&mdash; Steve Jobs</div>
+            <div class="quote-source" id="display-quote-source"></div>
+          </div>
+        </div>
+      </div>
+      <p class="preview-hint">The preview above is what will be exported as an image.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Creative Canvas Studio &mdash; Beautiful images for social media, in seconds.</p>
+    </div>
+  </footer>
+
+  <script src="shared.js"></script>
+  <script>
+    const wrapper = document.getElementById('quote-wrapper');
+    const quoteTextInput = document.getElementById('quote-text');
+    const quoteAuthorInput = document.getElementById('quote-author');
+    const quoteSourceInput = document.getElementById('quote-source');
+    const displayQuoteText = document.getElementById('display-quote-text');
+    const displayQuoteAuthor = document.getElementById('display-quote-author');
+    const displayQuoteSource = document.getElementById('display-quote-source');
+    const quoteMark = document.getElementById('quote-mark');
+    const quoteDivider = document.getElementById('quote-divider');
+    const fontSizeInput = document.getElementById('q-font-size');
+    const fontSizeValue = document.getElementById('q-font-size-value');
+    const aspectRatio = document.getElementById('q-aspect-ratio');
+    const fontFamily = document.getElementById('q-font-family');
+    const textColor = document.getElementById('q-text-color');
+    const textColorHex = document.getElementById('q-text-color-hex');
+    const showQuotes = document.getElementById('q-show-quotes');
+    const showDividerToggle = document.getElementById('q-show-divider');
+    let currentGradient = 'ocean';
+    let currentAlign = 'center';
+
+    function update() {
+      displayQuoteText.textContent = quoteTextInput.value || 'Your quote here...';
+      const author = quoteAuthorInput.value;
+      displayQuoteAuthor.textContent = author ? '\u2014 ' + author : '';
+      displayQuoteAuthor.style.display = author ? '' : 'none';
+      const source = quoteSourceInput.value;
+      displayQuoteSource.textContent = source;
+      displayQuoteSource.style.display = source ? '' : 'none';
+
+      const fs = fontSizeInput.value;
+      fontSizeValue.textContent = fs + 'px';
+      displayQuoteText.style.fontSize = fs + 'px';
+
+      wrapper.style.color = textColor.value;
+      wrapper.setAttribute('data-ratio', aspectRatio.value);
+
+      // Font family
+      wrapper.classList.remove('font-sans', 'font-serif', 'font-mono');
+      wrapper.classList.add('font-' + fontFamily.value);
+
+      // Toggles
+      quoteMark.style.display = showQuotes.checked ? '' : 'none';
+      quoteDivider.style.display = showDividerToggle.checked ? '' : 'none';
+    }
+
+    function setGradient(name) {
+      currentGradient = name;
+      wrapper.className = wrapper.className.replace(/gradient-\S+/g, '');
+      wrapper.classList.add('gradient-' + name);
+
+      // Auto-set text color based on background
+      const darkBgs = ['ocean', 'sunset', 'night', 'fire', 'dark', 'forest'];
+      if (darkBgs.includes(name)) {
+        textColor.value = '#ffffff'; textColorHex.value = '#ffffff';
+      } else {
+        textColor.value = '#1a1a2e'; textColorHex.value = '#1a1a2e';
+      }
+
+      document.querySelectorAll('[data-gradient]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.gradient === name);
+      });
+      update();
+    }
+
+    function setAlign(align) {
+      currentAlign = align;
+      wrapper.classList.remove('align-left', 'align-center', 'align-right');
+      wrapper.classList.add('align-' + align);
+      document.querySelectorAll('.align-btn').forEach(btn => {
+        btn.classList.toggle('btn-primary', btn.dataset.align === align);
+        btn.classList.toggle('btn-secondary', btn.dataset.align !== align);
+      });
+    }
+
+    // Events
+    [quoteTextInput, quoteAuthorInput, quoteSourceInput].forEach(el => el.addEventListener('input', update));
+    fontSizeInput.addEventListener('input', update);
+    aspectRatio.addEventListener('change', update);
+    fontFamily.addEventListener('change', update);
+    showQuotes.addEventListener('change', update);
+    showDividerToggle.addEventListener('change', update);
+    syncColorInputs(textColor, textColorHex, update);
+
+    document.querySelectorAll('[data-gradient]').forEach(btn => {
+      btn.addEventListener('click', () => setGradient(btn.dataset.gradient));
+    });
+    document.querySelectorAll('.align-btn').forEach(btn => {
+      btn.addEventListener('click', () => setAlign(btn.dataset.align));
+    });
+
+    document.getElementById('download-btn').addEventListener('click', () => downloadAsPNG(wrapper, 'quote-card.png'));
+    document.getElementById('copy-btn').addEventListener('click', () => copyAsPNG(wrapper));
+
+    update();
+  </script>
+</body>
+</html>
